@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareBowl — PetFinder.my Shelter Micro-Sponsorship</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --brand: #0f766e;
+      --brand-dark: #115e59;
+      --brand-soft: #f0fdfa;
+      --danger: #dc2626;
+      --ok: #15803d;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Clean white startup navbar */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+    }
+    .brand {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand span { color: var(--brand); }
+    .brand-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .pet-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .pet-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pet-tab.active {
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .custom-toggle {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .custom-toggle:hover, .custom-toggle.open {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+    }
+
+    /* Faceted Pet Browse Strip */
+    .browse-strip {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .browse-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      border-color: var(--brand);
+      background: var(--brand);
+      color: #fff;
+    }
+
+    /* Lifecycle Status Toggle */
+    .status-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+      margin-bottom: 12px;
+    }
+    .status-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .status-btn.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+    .adopted-banner {
+      display: none;
+      padding: 18px 16px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      text-align: center;
+    }
+    .adopted-banner.show { display: block; }
+    .adopted-banner h2 { color: #166534; margin-bottom: 6px; }
+    .adopted-banner p { margin: 0 0 14px; font-size: 0.88rem; color: #15803d; }
+
+    /* Collapsible ML Model Telemetry Drawer */
+    .telemetry-toggle {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .telemetry-toggle:hover { border-color: var(--brand); }
+    .telemetry-body {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #f8fafc;
+      font-size: 0.8rem;
+    }
+    .telemetry-body.open { display: block; }
+    .contrib-row {
+      display: grid;
+      grid-template-columns: 125px 1fr 52px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+    }
+    .contrib-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .contrib-bar { height: 100%; border-radius: 999px; }
+    .contrib-pos { background: #dc2626; }
+    .contrib-neg { background: #0f766e; }
+    .ev-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ev-cell {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 0.72rem;
+    }
+    .ev-cell.best { border-color: var(--brand); background: var(--brand-soft); font-weight: 700; }
+
+    /* Collapsible Custom Pet Profile Drawer */
+    .drawer {
+      display: none;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0 22px;
+    }
+    .drawer.open { display: block; }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .drawer-title { font-size: 0.96rem; font-weight: 800; margin: 0; }
+    .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .span-2 { grid-column: span 2; }
+    .span-4 { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { resize: vertical; min-height: 60px; }
+
+    /* Main 60% / 40% PetFinder.my x GoFundMe Layout */
+    main { padding: 24px 0 64px; }
+    .profile-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 76px;
+    }
+    @media (max-width: 900px) {
+      .profile-layout { grid-template-columns: 1fr; }
+      .sticky-col { position: static; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .span-2 { grid-column: 1 / -1; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 800; }
+    h3 { margin: 16px 0 8px; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Neutral photo upload/preview slot */
+    .pet-photo-slot {
+      width: 100%;
+      height: 260px;
+      border-radius: 10px;
+      border: 1.5px dashed #cbd5e1;
+      background: #f8fafc;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pet-photo-slot:hover, .pet-photo-slot.dragover { border-color: var(--brand); background: var(--brand-soft); }
+    .pet-photo-slot.has-photo { border-style: solid; border-color: var(--border); }
+    .pet-photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pet-photo-placeholder { padding: 16px; font-size: 0.9rem; font-weight: 700; color: var(--ink); }
+    .pet-photo-placeholder span { display: block; font-size: 0.78rem; font-weight: 400; color: var(--muted); margin-top: 4px; }
+
+    .photo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--brand); color: var(--brand-dark); }
+    .link-btn {
+      background: none; border: none; color: var(--muted); font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; text-decoration: underline; padding: 2px 4px;
+    }
+
+    .pet-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .tag {
+      background: #f1f5f9;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .badge-crit { background: #fee2e2; color: #991b1b; }
+    .badge-high { background: #fef3c7; color: #92400e; }
+    .badge-mod  { background: #dcfce7; color: #166534; }
+    .badge-ok   { background: #dcfce7; color: #166534; }
+    .badge-warn { background: #fee2e2; color: #991b1b; }
+
+    .bio-text {
+      margin: 0 0 16px;
+      font-size: 0.96rem;
+      color: #334155;
+      line-height: 1.65;
+    }
+    .status-note {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border: 1px solid #ccfbf1;
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+    }
+
+    /* ML Care Priority Box inside Pet Story */
+    .ml-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .ml-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .score-inline { display: flex; align-items: baseline; gap: 8px; }
+    .score-num { font-size: 1.55rem; font-weight: 800; color: var(--brand-dark); }
+    .latency { font-size: 0.75rem; color: var(--muted); }
+    .list { margin: 6px 0 0; padding-left: 18px; font-size: 0.85rem; color: var(--muted); }
+    .list li { margin-bottom: 4px; }
+
+    /* Photo dHash list */
+    .photo-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .photo-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px;
+      border: 1px solid var(--border); border-radius: 8px; background: #fff; font-size: 0.8rem;
+    }
+    .photo-item.dup { border-color: #fca5a5; background: #fef2f2; }
+    .photo-thumb { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); }
+    .photo-meta { flex: 1; min-width: 0; }
+    .photo-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .photo-hash { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: var(--muted); }
+
+    /* Right column: GoFundMe-style CareBowl Sponsorship Card */
+    .goal-nums { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .goal-raised { font-size: 1.4rem; font-weight: 800; color: var(--ink); }
+    .goal-sub { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 10px 0 14px; }
+    .bar-fill { height: 100%; background: var(--brand); transition: width 0.3s ease; }
+
+    .rails { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .rail-btn {
+      flex: 1;
+      min-width: 88px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 7px 8px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .rail-btn.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dark); }
+
+    .tiers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    .tier-btn {
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 11px 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .tier-btn:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .tier-btn.recommended { border-color: var(--brand); background: var(--brand-soft); }
+    .tier-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .tier-tag {
+      position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+      background: var(--brand); color: #fff; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+    }
+    .tier-amt { font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+    .tier-rm  { font-size: 0.74rem; font-weight: 700; color: var(--brand-dark); }
+    .tier-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .adopt-btn {
+      width: 100%;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .adopt-btn:hover { background: var(--brand-dark); }
+    .adopt-note {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      font-size: 0.82rem;
+      color: #854d0e;
+    }
+    .adopt-note.show { display: block; }
+
+    .receipt {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--brand-soft);
+      border: 1px solid #99f6e4;
+      font-size: 0.84rem;
+    }
+    .receipt.show { display: block; }
+    .dl-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dl-btn:hover { background: #1e293b; }
+    .receipt-preview-wrap { margin-top: 10px; }
+    .receipt-preview-wrap canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    /* Ledger & KPIs */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; min-width: 420px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; font-size: 0.76rem; }
+    .meta-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .kpi { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
+    .kpi strong { display: block; font-size: 1.08rem; color: var(--brand-dark); }
+    .kpi span { font-size: 0.73rem; color: var(--muted); }
+
+    @media (max-width: 560px) {
+      .wrap { padding: 0 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .meta-strip { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="nav">
+        <div class="brand">
+          Care<span>Bowl</span>
+          <span class="brand-sub">PetFinder.my · $0.00/mo Browser AI</span>
+        </div>
+        <div class="nav-controls">
+          <button type="button" class="custom-toggle" id="customToggleBtn" onclick="toggleDrawer()">+ Custom Pet Profile</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- FACETED PET BROWSE STRIP -->
+  <section class="browse-strip" aria-label="Browse rescue pets">
+    <div class="wrap">
+      <div class="browse-row">
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="filter-pill active" onclick="setFilter('all', this)">All Pets</button>
+          <button type="button" class="filter-pill" onclick="setFilter('dog', this)">Dogs</button>
+          <button type="button" class="filter-pill" onclick="setFilter('cat', this)">Cats</button>
+          <button type="button" class="filter-pill" onclick="setFilter('urgent', this)">Urgent Care</button>
+        </div>
+        <div class="pet-tabs" id="petTabs" role="tablist" aria-label="Filtered rescue pets"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLLAPSIBLE FRESH-INPUT PET PROFILE DRAWER -->
+  <section class="drawer" id="customDrawer" aria-label="Custom pet profile editor">
+    <div class="wrap">
+      <div class="drawer-head">
+        <h2 class="drawer-title">Custom Pet Profile &amp; Visitor Context</h2>
+        <button type="button" class="btn-ghost" onclick="toggleDrawer()">Close</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label for="petName">Pet Name</label>
+          <input id="petName" value="Milo" oninput="evaluatePet()" />
+        </div>
+        <div>
+          <label for="petType">Species</label>
+          <select id="petType" onchange="evaluatePet()">
+            <option value="1" selected>Dog</option>
+            <option value="2">Cat</option>
+          </select>
+        </div>
+        <div>
+          <label for="age">Age (Months)</label>
+          <input id="age" type="number" min="0" max="240" value="72" oninput="evaluatePet()" />
+        </div>
+        <div>
+          <label for="health">Health Status</label>
+          <select id="health" onchange="evaluatePet()">
+            <option value="1">Healthy</option>
+            <option value="2" selected>Minor Injury / Medical Care</option>
+            <option value="3">Serious Condition</option>
+          </select>
+        </div>
+        <div>
+          <label for="vaccinated">Vaccinated</label>
+          <select id="vaccinated" onchange="evaluatePet()">
+            <option value="1">Yes</option>
+            <option value="2" selected>No</option>
+            <option value="3">Not Sure</option>
+          </select>
+        </div>
+        <div>
+          <label for="photoAmt">Photo Count</label>
+          <input id="photoAmt" type="number" min="0" max="20" value="1" oninput="evaluatePet()" />
+        </div>
+        <div>
+          <label for="fee">Adoption Fee (MYR)</label>
+          <input id="fee" type="number" min="0" max="1000" value="0" oninput="evaluatePet()" />
+        </div>
+        <div>
+          <label for="device">Visitor Context</label>
+          <select id="device" onchange="evaluatePet()">
+            <option value="1" selected>Mobile Visitor</option>
+            <option value="0">Desktop Visitor</option>
+          </select>
+        </div>
+        <div class="span-4">
+          <label for="desc">Rescuer Description</label>
+          <textarea id="desc" oninput="evaluatePet()">Gentle 6-year-old rescue dog recovering from a paw injury. Needs daily food and follow-up vet checkups while waiting for a home.</textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN PETFINDER.MY x GOFUNDME PROFILE -->
+  <main class="wrap">
+    <input id="photoInput" type="file" accept="image/*" multiple style="display:none" onchange="handlePhotoFiles(this.files)" />
+
+    <div class="profile-layout">
+      <!-- LEFT COLUMN (60%): PET STORY + ML CARE PRIORITY + SHELTER LEDGER -->
+      <div>
+        <article class="card">
+          <div id="petPhotoSlot" class="pet-photo-slot" onclick="document.getElementById('photoInput').click()">
+            <div class="pet-photo-placeholder">
+              Upload a pet photo to preview &amp; run duplicate check
+              <span>100% client-side HTML5 Canvas · supports JPG, PNG, WebP</span>
+            </div>
+          </div>
+
+          <div class="photo-toolbar">
+            <span id="photoRegistryCount">0 photos indexed in browser memory</span>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn-ghost" onclick="injectDemoPhoto()">Test Duplicate Guard (Demo Photo)</button>
+              <button type="button" class="link-btn" onclick="resetPhotos()">Reset</button>
+            </div>
+          </div>
+
+          <div class="pet-header-row">
+            <h1 id="heroPetTitle">Milo</h1>
+            <span id="abuseBadge" class="badge badge-ok">Abuse Guard: Verified Clean</span>
+          </div>
+
+          <div class="status-toggle" role="group" aria-label="Adoption lifecycle status">
+            <button type="button" class="status-btn" id="st-available" onclick="setLifecycle('available')">Available</button>
+            <button type="button" class="status-btn active" id="st-medical" onclick="setLifecycle('medical')">Medical Care</button>
+            <button type="button" class="status-btn" id="st-adopted" onclick="setLifecycle('adopted')">Adopted</button>
+          </div>
+
+          <div class="tag-row" id="petTags"></div>
+          <div class="status-note" id="heroPetMsg">I'm healing right now! Can you help with my care bowl?</div>
+          <p class="bio-text" id="bioDisplay"></p>
+
+          <!-- ML CARE PRIORITY & RESCUER INSIGHTS -->
+          <div class="ml-box">
+            <div class="ml-top">
+              <div class="score-inline">
+                <span class="score-num" id="riskScore">--%</span>
+                <span id="urgencyBadge" class="badge badge-crit">Critical Long-Stay Risk</span>
+              </div>
+              <span class="latency" id="latencyInfo">Inference: 0.1 ms</span>
+            </div>
+            <ul class="list" id="driversList"></ul>
+          </div>
+
+          <!-- COLLAPSIBLE ML MODEL TELEMETRY DRAWER (collapsed by default) -->
+          <button type="button" class="telemetry-toggle" id="telemetryToggleBtn" onclick="toggleTelemetry()">
+            <span>ML Model Telemetry (22-Feature Contributions &amp; EV Curve)</span>
+            <span id="telemetryArrow">Show</span>
+          </button>
+          <div class="telemetry-body" id="telemetryBody">
+            <div style="font-weight:700; margin-bottom:6px;">Top Standardized Feature Contributions (weight × z)</div>
+            <div id="contribBars"></div>
+            <div style="font-weight:700; margin-top:10px;">Expected-Value (EV) Micro-Ask Curve</div>
+            <div class="ev-grid" id="evCurveGrid"></div>
+            <div style="margin-top:10px; color:var(--muted);" id="dhashTelemetry">dHash Guard: Active (64-bit Canvas, Hamming &lt;= 8)</div>
+          </div>
+
+          <div class="photo-list" id="photoList"></div>
+        </article>
+
+        <!-- TRANSPARENT SHELTER LEDGER -->
+        <section class="card">
+          <h2>Transparent Shelter Ledger (90% Shelter · 7% PetFinder.my · 3% Gateway)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Pet</th><th>Gift</th><th>Shelter (90%)</th><th>PetFinder.my (7%)</th><th>Gateway (3%)</th></tr>
+              </thead>
+              <tbody id="ledgerBody">
+                <tr><td>Milo</td><td>$10.00 (RM 45)</td><td>$9.00</td><td>$0.70</td><td>$0.30</td></tr>
+                <tr><td>Milo</td><td>$8.00 (RM 36)</td><td>$7.20</td><td>$0.56</td><td>$0.24</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="meta-strip">
+            <div class="kpi"><strong>$0.00</strong><span>Inference Cost / 1k</span></div>
+            <div class="kpi"><strong>$240</strong><span>Base Raised / 1k</span></div>
+            <div class="kpi"><strong>99.9%</strong><span>Net Margin (Pre-Fee)</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (40%, STICKY): GOFUNDME-STYLE CAREBOWL SPONSORSHIP CARD -->
+      <aside class="sticky-col">
+        <div class="card">
+          <div class="adopted-banner" id="adoptedBanner">
+            <h2>Found a Forever Home!</h2>
+            <p>Thank you, sponsors! <strong id="adoptedPetName">Milo</strong> has been adopted and no longer needs a CareBowl.</p>
+            <button type="button" class="adopt-btn" onclick="redirectToUrgentPet()">Sponsor Highest-Need Waiting Pet</button>
+          </div>
+
+          <div id="activeSponsorBox">
+            <div class="goal-nums">
+              <div class="goal-raised" id="raisedRm">RM 80</div>
+              <div class="goal-sub">raised of <span id="goalRm">RM 267</span> / mo ($<span id="raisedAmt">18</span> / $<span id="goalAmt">60</span>)</div>
+            </div>
+            <div class="bar-bg"><div class="bar-fill" id="goalBar" style="width:30%"></div></div>
+
+            <h3>1. Choose Malaysian Payment Rail</h3>
+            <div class="rails" id="railsBox">
+              <button type="button" class="rail-btn active" onclick="selectRail('DuitNow QR', this)">DuitNow QR</button>
+              <button type="button" class="rail-btn" onclick="selectRail('FPX Online Banking', this)">FPX</button>
+              <button type="button" class="rail-btn" onclick="selectRail(&quot;Touch 'n Go eWallet&quot;, this)">Touch 'n Go</button>
+            </div>
+
+            <h3>2. Sponsor <span id="goalPetName">Milo</span>'s CareBowl (~RM4.45 = $1)</h3>
+            <div class="tiers" id="tiersBox"></div>
+
+            <button type="button" class="adopt-btn" onclick="triggerAdopt()">Apply to Adopt <span id="adoptPetName">Milo</span></button>
+            <div class="adopt-note" id="adoptNote"></div>
+
+            <div class="receipt" id="receiptBox"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // Exact 22-feature distilled model exported from carebowl-fundraising-ml.ipynb (carebowl_browser_model.json)
+    const CAREBOWL_MODEL = {
+      model: "carebowl_urgency_v2",
+      features: ["Type","Age","age_log1p","MaturitySize","FurLength","Vaccinated","Dewormed","Sterilized","Health","Quantity","Fee","PhotoAmt","desc_len","desc_words","has_medical_kw","has_urgent_kw","is_senior","is_mixed_breed","has_fee","low_photos","has_video","photo_per_pet"],
+      mean: [1.4648,13.5775,2.2091,2.0925,1.5617,1.7188,1.5493,1.8478,1.1135,1.4012,20.8917,5.4907,63.3135,9.4208,0.3593,0.3593,0.0802,0.3273,0.221,0.1617,0.1223,4.6585],
+      std: [0.4988,14.2117,1.0501,0.7684,0.674,0.6978,0.6718,0.5722,0.3772,0.7782,47.2246,3.4207,7.2594,0.8675,0.4798,0.4798,0.2716,0.4693,0.415,0.3682,0.3277,3.3358],
+      weights: [-0.1138,0.4317,-0.0749,-0.0279,0.0125,-0.0054,0.0116,-0.0406,0.165,0.0403,-0.0071,-0.2499,0.0504,-0.0248,0.0862,0.0862,-0.0336,0.0699,0.058,0.0731,-0.0473,0.0379],
+      intercept: -1.0409,
+      tiers: [3.0,5.0,10.0,18.0,25.0],
+      gateway_rate: 0.03
+    };
+    const DHASH_THRESHOLD = 8;
+    const MYR_RATE = 4.45;
+    let selectedRail = "DuitNow QR";
+    let demoPhotoCount = 0;
+
+    const TIERS = [
+      { amt: 3,  label: "2 Days Meals" },
+      { amt: 5,  label: "4 Days Meals" },
+      { amt: 10, label: "Vaccine Boost" },
+      { amt: 18, label: "Monthly Buddy" },
+      { amt: 25, label: "Vet Checkup" }
+    ];
+
+    let currentRaised = 18;
+    let currentGoal = 60;
+    let activeFilter = "all";
+    let activeSampleKey = "senior";
+    let lifecycleStatus = "medical";
+    const seenPhotos = [];
+    let latestPhotoImg = null;
+    let duplicateFlag = null;
+    let lastReceipt = null;
+
+    const SAMPLES = {
+      senior: {
+        name: "Milo", type: "1", age: 72, health: "2", vaccinated: "2", photoAmt: 1, fee: 0, urgent: true, status: "medical",
+        desc: "Gentle 6-year-old rescue dog recovering from a paw injury. Needs daily food and follow-up vet checkups while waiting for a home."
+      },
+      kitten: {
+        name: "Mochi", type: "2", age: 3, health: "1", vaccinated: "1", photoAmt: 6, fee: 0, urgent: false, status: "available",
+        desc: "Playful 3-month-old tabby kitten, vaccinated, dewormed, litter-trained, and ready for a loving family."
+      },
+      injured: {
+        name: "Oyen", type: "2", age: 42, health: "3", vaccinated: "2", photoAmt: 1, fee: 0, urgent: true, status: "medical",
+        desc: "Rescued from roadside with leg injury. Needs clinic treatment, antibiotics, and safe boarding."
+      },
+      bella: {
+        name: "Bella", type: "1", age: 60, health: "1", vaccinated: "1", photoAmt: 2, fee: 0, urgent: false, status: "available",
+        desc: "Gentle 5-year-old mixed-breed dog who loves calm walks and gets along with other shelter dogs. Waiting patiently for a forever family."
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toggleDrawer() {
+      const drawer = document.getElementById("customDrawer");
+      const btn = document.getElementById("customToggleBtn");
+      const isOpen = drawer.classList.toggle("open");
+      btn.classList.toggle("open", isOpen);
+      btn.textContent = isOpen ? "Hide Custom Profile" : "+ Custom Pet Profile";
+    }
+
+    function setFilter(filterKey, btn) {
+      activeFilter = filterKey;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      renderPetTabs();
+    }
+
+    function renderPetTabs() {
+      const keys = Object.keys(SAMPLES).filter(k => {
+        const s = SAMPLES[k];
+        if (activeFilter === "dog") return s.type === "1";
+        if (activeFilter === "cat") return s.type === "2";
+        if (activeFilter === "urgent") return s.urgent;
+        return true;
+      });
+      if (!keys.includes(activeSampleKey) && keys.length > 0) {
+        loadSample(keys[0]);
+        return;
+      }
+      document.getElementById("petTabs").innerHTML = keys.map(k => {
+        const s = SAMPLES[k];
+        return `<button type="button" class="pet-tab ${k === activeSampleKey ? "active" : ""}" onclick="loadSample('${k}')">${escapeHtml(s.name)}</button>`;
+      }).join("");
+    }
+
+    function setLifecycle(status) {
+      lifecycleStatus = status;
+      document.querySelectorAll(".status-btn").forEach(b => b.classList.remove("active"));
+      const btn = document.getElementById("st-" + status);
+      if (btn) btn.classList.add("active");
+
+      const adoptedBanner = document.getElementById("adoptedBanner");
+      const activeBox = document.getElementById("activeSponsorBox");
+      if (status === "adopted") {
+        adoptedBanner.classList.add("show");
+        activeBox.style.display = "none";
+      } else {
+        adoptedBanner.classList.remove("show");
+        activeBox.style.display = "block";
+      }
+      evaluatePet();
+    }
+
+    function redirectToUrgentPet() {
+      const target = activeSampleKey === "injured" ? "senior" : "injured";
+      activeFilter = "all";
+      document.querySelectorAll(".filter-pill").forEach((p, idx) => p.classList.toggle("active", idx === 0));
+      loadSample(target);
+    }
+
+    function toggleTelemetry() {
+      const body = document.getElementById("telemetryBody");
+      const arrow = document.getElementById("telemetryArrow");
+      const isOpen = body.classList.toggle("open");
+      arrow.textContent = isOpen ? "Hide" : "Show";
+    }
+
+    function loadSample(key) {
+      activeSampleKey = key;
+      const s = SAMPLES[key];
+      document.getElementById("petName").value = s.name;
+      document.getElementById("petType").value = s.type;
+      document.getElementById("age").value = s.age;
+      document.getElementById("health").value = s.health;
+      document.getElementById("vaccinated").value = s.vaccinated;
+      document.getElementById("photoAmt").value = s.photoAmt;
+      document.getElementById("fee").value = s.fee;
+      document.getElementById("desc").value = s.desc;
+      currentRaised = key === "kitten" ? 12 : (key === "bella" ? 22 : 18);
+      currentGoal = key === "injured" ? 90 : (key === "kitten" ? 30 : 60);
+      document.getElementById("receiptBox").classList.remove("show");
+      document.getElementById("adoptNote").classList.remove("show");
+
+      renderPetTabs();
+      setLifecycle(s.status || "available");
+    }
+
+    function selectRail(rail, btn) {
+      selectedRail = rail;
+      document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function triggerAdopt() {
+      const name = document.getElementById("petName").value.trim() || "This Pet";
+      const note = document.getElementById("adoptNote");
+      note.innerHTML = `<strong>Adoption inquiry preview:</strong> On PetFinder.my, this opens the shelter's adoption form for <strong>${escapeHtml(name)}</strong>. Can't adopt right now? Sponsoring a CareBowl above funds meals and vet care while ${escapeHtml(name)} waits.`;
+      note.classList.add("show");
+    }
+
+    function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+    function computeDHash(img) {
+      const c = document.createElement("canvas");
+      c.width = 9;
+      c.height = 8;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, 9, 8);
+      const data = ctx.getImageData(0, 0, 9, 8).data;
+
+      const gray = new Float32Array(72);
+      for (let i = 0; i < 72; i++) {
+        const idx = i * 4;
+        gray[i] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      }
+
+      let bits = "";
+      for (let y = 0; y < 8; y++) {
+        for (let x = 0; x < 8; x++) {
+          bits += gray[y * 9 + x] > gray[y * 9 + x + 1] ? "1" : "0";
+        }
+      }
+
+      let hex = "";
+      for (let i = 0; i < 64; i += 4) {
+        hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+      }
+      return { bits, hex };
+    }
+
+    function hammingDistance(a, b) {
+      let dist = 0;
+      for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) dist++;
+      }
+      return dist;
+    }
+
+    function processLoadedImage(img, dataUrl, fileName) {
+      const { bits, hex } = computeDHash(img);
+      let matched = null;
+      let bestDist = 65;
+
+      for (const prev of seenPhotos) {
+        const d = hammingDistance(bits, prev.hashBits);
+        if (d < bestDist) {
+          bestDist = d;
+          matched = prev;
+        }
+      }
+
+      const isDup = matched !== null && bestDist <= DHASH_THRESHOLD;
+      seenPhotos.push({
+        name: fileName,
+        hashBits: bits,
+        hashHex: hex,
+        dataUrl: dataUrl,
+        imgEl: img,
+        isDuplicate: isDup,
+        matchedName: isDup ? matched.name : null,
+        hamming: isDup ? bestDist : null
+      });
+
+      if (isDup) {
+        duplicateFlag = { name: fileName, matchedName: matched.name, hamming: bestDist, hashHex: hex };
+      } else {
+        latestPhotoImg = img;
+        const photoInput = document.getElementById("photoAmt");
+        const uniqueCount = seenPhotos.filter(p => !p.isDuplicate).length;
+        photoInput.value = Math.max(Number(photoInput.value) || 0, uniqueCount);
+      }
+
+      renderPhotoList();
+      evaluatePet();
+    }
+
+    function injectDemoPhoto() {
+      demoPhotoCount += 1;
+      const c = document.createElement("canvas");
+      c.width = 480;
+      c.height = 300;
+      const ctx = c.getContext("2d");
+      const bg = ctx.createLinearGradient(0, 0, 480, 300);
+      bg.addColorStop(0, "#f1f5f9");
+      bg.addColorStop(1, "#e2e8f0");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 480, 300);
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath(); ctx.ellipse(188, 118, 28, 48, -0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(292, 118, 28, 48, 0.28, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d97706";
+      ctx.beginPath(); ctx.arc(240, 148, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef3c7";
+      ctx.beginPath(); ctx.ellipse(240, 168, 32, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath(); ctx.arc(218, 138, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(262, 138, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(240, 158, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(184, 224, 112, 26);
+
+      const dataUrl = c.toDataURL("image/png");
+      const img = new Image();
+      img.onload = function() {
+        const label = demoPhotoCount === 1 ? "shelter-photo-milo.png" : `shelter-photo-milo-copy${demoPhotoCount - 1}.png`;
+        processLoadedImage(img, dataUrl, label);
+      };
+      img.src = dataUrl;
+    }
+
+    function handlePhotoFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      Array.from(fileList).forEach(file => {
+        if (!file.type || !file.type.startsWith("image/")) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const dataUrl = ev.target.result;
+          const img = new Image();
+          img.onload = function() { processLoadedImage(img, dataUrl, file.name); };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById("photoInput").value = "";
+    }
+
+    function renderPhotoList() {
+      const list = document.getElementById("photoList");
+      const countEl = document.getElementById("photoRegistryCount");
+      const uniqueCount = seenPhotos.filter(p => !p.isDuplicate).length;
+      const dupCount = seenPhotos.length - uniqueCount;
+      countEl.textContent = `${seenPhotos.length} photo${seenPhotos.length === 1 ? "" : "s"} indexed (${uniqueCount} unique, ${dupCount} duplicate)`;
+
+      list.innerHTML = seenPhotos.slice().reverse().map(p => `
+        <div class="photo-item ${p.isDuplicate ? "dup" : ""}">
+          <img class="photo-thumb" src="${p.dataUrl}" alt="${escapeHtml(p.name)}" />
+          <div class="photo-meta">
+            <div class="photo-name">${escapeHtml(p.name)}</div>
+            <div class="photo-hash">dHash: ${p.hashHex}</div>
+          </div>
+          <span class="badge ${p.isDuplicate ? "badge-warn" : "badge-ok"}">
+            ${p.isDuplicate ? `Duplicate (d=${p.hamming})` : "Unique"}
+          </span>
+        </div>
+      `).join("");
+    }
+
+    function resetPhotos() {
+      seenPhotos.length = 0;
+      latestPhotoImg = null;
+      duplicateFlag = null;
+      demoPhotoCount = 0;
+      renderPhotoList();
+      evaluatePet();
+    }
+
+    const photoSlot = document.getElementById("petPhotoSlot");
+    photoSlot.addEventListener("dragover", e => { e.preventDefault(); photoSlot.classList.add("dragover"); });
+    photoSlot.addEventListener("dragleave", () => photoSlot.classList.remove("dragover"));
+    photoSlot.addEventListener("drop", e => {
+      e.preventDefault();
+      photoSlot.classList.remove("dragover");
+      handlePhotoFiles(e.dataTransfer.files);
+    });
+
+    function evaluatePet() {
+      const t0 = performance.now();
+      const name = document.getElementById("petName").value.trim() || "This Pet";
+      const type = Number(document.getElementById("petType").value);
+      const age = Math.max(0, Number(document.getElementById("age").value) || 0);
+      const health = Number(document.getElementById("health").value);
+      const vaccinated = Number(document.getElementById("vaccinated").value);
+      const photoAmt = Math.max(0, Number(document.getElementById("photoAmt").value) || 0);
+      const fee = Math.max(0, Number(document.getElementById("fee").value) || 0);
+      const isMobile = Number(document.getElementById("device").value);
+      const desc = document.getElementById("desc").value.trim();
+
+      const hasMedKw = /vet|medic|injur|sick|clinic|surgery|treat/i.test(desc) ? 1 : 0;
+      const hasUrgentKw = /urgent|help|save|abandon|rescue|stray|emergency/i.test(desc) ? 1 : 0;
+      const isSenior = age >= 36 ? 1 : 0;
+      const lowPhotos = photoAmt <= 1 ? 1 : 0;
+      const descWords = desc ? desc.split(/\s+/).length : 0;
+
+      const x = [
+        type, age, Math.log1p(Math.max(0, age)), 2, 1, vaccinated,
+        vaccinated === 1 ? 1 : 2, 2, health, 1, fee, photoAmt,
+        desc.length, descWords, hasMedKw, hasUrgentKw, isSenior, 1,
+        fee > 0 ? 1 : 0, lowPhotos, 0, photoAmt
+      ];
+
+      let z = CAREBOWL_MODEL.intercept;
+      const contribs = [];
+      for (let i = 0; i < x.length; i++) {
+        const stdVal = CAREBOWL_MODEL.std[i] || 1;
+        const c = CAREBOWL_MODEL.weights[i] * ((x[i] - CAREBOWL_MODEL.mean[i]) / stdVal);
+        z += c;
+        contribs.push({ name: CAREBOWL_MODEL.features[i], val: c });
+      }
+
+      const prob = sigmoid(z);
+      const pct = Math.round(prob * 100);
+      const ms = Math.max(0.05, performance.now() - t0).toFixed(2);
+
+      // Update Pet Story
+      const speciesLabel = type === 1 ? "Dog" : "Cat";
+      const healthLabel = health === 1 ? "Healthy" : (health === 2 ? "Medical Care Needed" : "Serious Condition");
+      const vacLabel = vaccinated === 1 ? "Vaccinated" : (vaccinated === 2 ? "Needs Vaccination" : "Vaccination Unknown");
+      document.getElementById("heroPetTitle").textContent = name;
+      document.getElementById("adoptedPetName").textContent = name;
+      document.getElementById("petTags").innerHTML = [
+        speciesLabel,
+        `${age} months old`,
+        healthLabel,
+        vacLabel,
+        fee > 0 ? `Fee: RM ${fee}` : "Free Adoption"
+      ].map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("");
+
+      const heroMsg = (health > 1 || hasMedKw)
+        ? "I'm healing right now! Can you help with my care bowl?"
+        : (isSenior ? "I'm a senior buddy waiting for my forever home." : "Waiting for my forever home — every meal helps.");
+      document.getElementById("heroPetMsg").textContent = heroMsg;
+      document.getElementById("bioDisplay").textContent = desc || "No rescuer bio provided yet.";
+
+      if (latestPhotoImg) {
+        photoSlot.classList.add("has-photo");
+        photoSlot.innerHTML = `<img src="${latestPhotoImg.src}" alt="${escapeHtml(name)}" />`;
+      } else {
+        photoSlot.classList.remove("has-photo");
+        photoSlot.innerHTML = `<div class="pet-photo-placeholder">Upload a pet photo to preview &amp; run duplicate check<span>100% client-side HTML5 Canvas · supports JPG, PNG, WebP</span></div>`;
+      }
+
+      // Update ML Triage & Sponsorship Goal
+      document.getElementById("riskScore").textContent = pct + "%";
+      document.getElementById("latencyInfo").textContent = `${ms} ms · ${CAREBOWL_MODEL.model} (22-feature JSON)`;
+      document.getElementById("goalPetName").textContent = name;
+      document.getElementById("adoptPetName").textContent = name;
+      document.getElementById("raisedAmt").textContent = currentRaised.toFixed(0);
+      document.getElementById("raisedRm").textContent = `RM ${Math.round(currentRaised * MYR_RATE)}`;
+      document.getElementById("goalAmt").textContent = currentGoal;
+      document.getElementById("goalRm").textContent = `RM ${Math.round(currentGoal * MYR_RATE)}`;
+      document.getElementById("goalBar").style.width = Math.min(100, (currentRaised / currentGoal) * 100) + "%";
+
+      const badge = document.getElementById("urgencyBadge");
+      if (pct >= 70) { badge.className = "badge badge-crit"; badge.textContent = "Critical Long-Stay Risk"; }
+      else if (pct >= 45) { badge.className = "badge badge-high"; badge.textContent = "High Care Priority"; }
+      else { badge.className = "badge badge-mod"; badge.textContent = "Moderate Priority"; }
+
+      const abuseBadge = document.getElementById("abuseBadge");
+      const tooShort = desc.length < 15;
+      const spamUrls = /(http|www\.|bit\.ly|telegram)/i.test(desc);
+      if (duplicateFlag) {
+        abuseBadge.className = "badge badge-warn";
+        abuseBadge.textContent = `Abuse Guard: Duplicate Photo Caught (d=${duplicateFlag.hamming})`;
+      } else if (tooShort || spamUrls) {
+        abuseBadge.className = "badge badge-warn";
+        abuseBadge.textContent = spamUrls ? "Abuse Guard: External Link Flagged" : "Abuse Guard: Bio Too Short";
+      } else {
+        abuseBadge.className = "badge badge-ok";
+        abuseBadge.textContent = "Abuse Guard: Verified Clean";
+      }
+
+      const drivers = [];
+      if (duplicateFlag) {
+        drivers.push(`Duplicate photo blocked: "${escapeHtml(duplicateFlag.name)}" matches "${escapeHtml(duplicateFlag.matchedName)}" (64-bit dHash ${duplicateFlag.hashHex}, Hamming distance ${duplicateFlag.hamming}).`);
+      }
+      if (isSenior) drivers.push(`Older pet (${age} months) — senior animals wait longer and benefit most from meal sponsorships.`);
+      if (health > 1 || hasMedKw) drivers.push("Medical/injury care detected — prioritized for vet micro-fundraising.");
+      if (lowPhotos) drivers.push("Rescuer tip: Adding 3+ clear daylight photos strongly correlates with faster adoption.");
+      if (vaccinated !== 1) drivers.push("Rescuer tip: Updating vaccination status boosts adopter and donor trust.");
+      if (drivers.length === 0) drivers.push("Strong adoption profile — light micro-sponsorships still help cover interim shelter food.");
+      document.getElementById("driversList").innerHTML = drivers.map(d => `<li>${d}</li>`).join("");
+
+      // Model 2: Expected-Value Micro-Ask Optimizer (urgency x amount interaction)
+      let bestIdx = 0;
+      let bestEv = -1;
+      const priceSlope = 0.24 - 0.22 * prob + 0.07 * isMobile;
+      const tierEvs = TIERS.map((t, i) => {
+        const pDonate = sigmoid(-2.35 + 1.05 * prob - 0.28 * isMobile - priceSlope * t.amt);
+        const ev = pDonate * (t.amt * 0.97);
+        if (ev > bestEv) { bestEv = ev; bestIdx = i; }
+        return { amt: t.amt, ev };
+      });
+
+      document.getElementById("tiersBox").innerHTML = TIERS.map((t, i) => `
+        <button type="button" class="tier-btn ${i === bestIdx ? "recommended" : ""}" onclick="donate(${t.amt}, '${t.label}')">
+          ${i === bestIdx ? '<span class="tier-tag">Best EV Ask</span>' : ""}
+          <div class="tier-amt">$${t.amt}</div>
+          <div class="tier-rm">RM ${Math.round(t.amt * MYR_RATE)}</div>
+          <div class="tier-lbl">${t.label}</div>
+        </button>
+      `).join("");
+
+      // Update collapsible ML Model Telemetry Drawer
+      const topContribs = contribs.slice().sort((a, b) => Math.abs(b.val) - Math.abs(a.val)).slice(0, 6);
+      const maxAbs = Math.max(0.15, ...topContribs.map(c => Math.abs(c.val)));
+      document.getElementById("contribBars").innerHTML = topContribs.map(c => {
+        const wPct = Math.min(100, Math.round((Math.abs(c.val) / maxAbs) * 100));
+        const sign = c.val >= 0 ? "+" : "";
+        return `
+          <div class="contrib-row">
+            <span>${escapeHtml(c.name)}</span>
+            <div class="contrib-track"><div class="contrib-bar ${c.val >= 0 ? "contrib-pos" : "contrib-neg"}" style="width:${wPct}%"></div></div>
+            <span style="text-align:right">${sign}${c.val.toFixed(2)}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("evCurveGrid").innerHTML = tierEvs.map((t, i) => `
+        <div class="ev-cell ${i === bestIdx ? "best" : ""}">
+          <div>$${t.amt}</div>
+          <div>EV $${t.ev.toFixed(2)}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("dhashTelemetry").textContent = duplicateFlag
+        ? `dHash Guard: Duplicate Blocked (Hamming d=${duplicateFlag.hamming} <= ${DHASH_THRESHOLD}, hash ${duplicateFlag.hashHex})`
+        : `dHash Guard: Verified Clean (${seenPhotos.length} indexed, threshold Hamming <= ${DHASH_THRESHOLD})`;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderReceiptCanvas(canvas, info) {
+      const w = 800, h = 460;
+      const dpr = 2; // 2x Retina HD (1600x920 backing)
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, w, 112);
+
+      ctx.fillStyle = "#5eead4";
+      ctx.font = "bold 25px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("CareBowl", 36, 50);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(" · Supporter Receipt", 152, 50);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("PetFinder.my Verified Micro-Sponsorship", 36, 78);
+
+      drawRoundRect(ctx, 560, 30, 204, 34, 17);
+      ctx.fillStyle = "rgba(255,255,255,0.14)";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px ui-monospace, Menlo, Consolas, monospace";
+      ctx.fillText(info.txId, 582, 52);
+
+      const imgX = 36, imgY = 142, imgSize = 136;
+      ctx.save();
+      drawRoundRect(ctx, imgX, imgY, imgSize, imgSize, 14);
+      ctx.clip();
+      if (latestPhotoImg) {
+        const scale = Math.max(imgSize / latestPhotoImg.width, imgSize / latestPhotoImg.height);
+        const dw = latestPhotoImg.width * scale;
+        const dh = latestPhotoImg.height * scale;
+        ctx.drawImage(latestPhotoImg, imgX + (imgSize - dw) / 2, imgY + (imgSize - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = "#f0fdfa";
+        ctx.fillRect(imgX, imgY, imgSize, imgSize);
+        ctx.fillStyle = "#0f766e";
+        ctx.beginPath(); ctx.ellipse(imgX + 68, imgY + 84, 24, 20, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(imgX + 42, imgY + 56, 10, 13, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(imgX + 60, imgY + 46, 10, 13, -0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(imgX + 78, imgY + 46, 10, 13, 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(imgX + 95, imgY + 56, 10, 13, 0.25, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 12px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("SPONSORED PET", 198, 162);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 29px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(`${info.petName} (${info.species})`, 198, 198);
+
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "bold 21px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(`$${info.amount.toFixed(2)} (RM ${info.amountRm}) · ${info.label}`, 198, 236);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(`Date: ${info.timestamp} · Paid via ${info.rail} (Simulated)`, 198, 266);
+
+      drawRoundRect(ctx, 36, 304, 728, 92, 10);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("Transparent 90 / 7 / 3 Shelter Ledger Split", 56, 332);
+
+      const barX = 56, barY = 344, barW = 688, barH = 12;
+      ctx.fillStyle = "#0f766e";
+      ctx.fillRect(barX, barY, barW * 0.90, barH);
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(barX + barW * 0.90, barY, barW * 0.07, barH);
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(barX + barW * 0.97, barY, barW * 0.03, barH);
+
+      ctx.fillStyle = "#0f766e";
+      ctx.font = "bold 14px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText(`Shelter (90%): $${info.shelter}`, 56, 380);
+      ctx.fillStyle = "#b45309";
+      ctx.fillText(`PetFinder.my (7%): $${info.platform}`, 300, 380);
+      ctx.fillStyle = "#475569";
+      ctx.fillText(`Gateway (3%): $${info.gateway}`, 560, 380);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "13px -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif";
+      ctx.fillText("CareBowl · $0.00/mo Browser AI · Built for PetFinder.my", 36, 432);
+    }
+
+    function downloadReceiptPng() {
+      if (!lastReceipt) return;
+      const canvas = document.getElementById("receiptCanvas") || document.createElement("canvas");
+      renderReceiptCanvas(canvas, lastReceipt);
+      const link = document.createElement("a");
+      const safeName = lastReceipt.petName.replace(/[^a-z0-9_-]/gi, "_") || "Pet";
+      link.download = `CareBowl-Receipt-${safeName}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function donate(amount, label) {
+      const name = document.getElementById("petName").value.trim() || "This Pet";
+      const species = document.getElementById("petType").value === "1" ? "Dog" : "Cat";
+      currentRaised += amount;
+      const shelter = (amount * 0.90).toFixed(2);
+      const platform = (amount * 0.07).toFixed(2);
+      const gateway = (amount * 0.03).toFixed(2);
+      const amountRm = Math.round(amount * MYR_RATE);
+      const txId = "CB-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+      const timestamp = new Date().toLocaleDateString("en-MY", { year: "numeric", month: "short", day: "numeric" });
+
+      lastReceipt = { petName: name, species, amount, amountRm, label, shelter, platform, gateway, txId, timestamp, rail: selectedRail };
+
+      const row = `<tr><td>${escapeHtml(name)}</td><td>$${amount.toFixed(2)} (RM ${amountRm})</td><td>$${shelter}</td><td>$${platform}</td><td>$${gateway}</td></tr>`;
+      document.getElementById("ledgerBody").insertAdjacentHTML("afterbegin", row);
+
+      const box = document.getElementById("receiptBox");
+      box.innerHTML = `
+        <strong>Simulated ${escapeHtml(selectedRail)} Confirmed</strong> (${txId})<br/>
+        Sponsored <strong>${escapeHtml(label)} ($${amount.toFixed(2)} / RM ${amountRm})</strong> for <strong>${escapeHtml(name)}</strong>.<br/>
+        Split: <strong>$${shelter}</strong> shelter · <strong>$${platform}</strong> PetFinder.my · <strong>$${gateway}</strong> gateway.
+        <button type="button" class="dl-btn" onclick="downloadReceiptPng()">Download Supporter Receipt Card (PNG)</button>
+        <div class="receipt-preview-wrap">
+          <canvas id="receiptCanvas" aria-label="CareBowl Supporter Receipt Card"></canvas>
+        </div>
+      `;
+      box.classList.add("show");
+      renderReceiptCanvas(document.getElementById("receiptCanvas"), lastReceipt);
+      evaluatePet();
+    }
+
+    renderPetTabs();
+    setLifecycle("medical");
+  </script>
+</body>
+</html>
